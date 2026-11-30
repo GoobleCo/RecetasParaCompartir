@@ -11,7 +11,7 @@ import {
 } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { friendlyError } from '../../lib/errors';
-import { CATEGORY_COLOR, codeToArrows, estimateDifficulty } from '../../lib/game';
+import { codeToArrows, estimateDifficulty } from '../../lib/game';
 import { useTheme } from '../../lib/theme';
 import { useLoader } from '../../lib/useLoader';
 
@@ -173,9 +173,9 @@ export default function ChallengeDetail() {
 
         <SectionHeader title={`Protocolos (${data.used.length})`} />
         {data.used.map((p) => (
-          <Card key={p.id} style={{ gap: 8, borderLeftWidth: 4, borderLeftColor: CATEGORY_COLOR[p.category] }}>
+          <Card key={p.id} style={{ gap: 8, borderLeftWidth: 4, borderLeftColor: colors.cat[p.category] }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <T style={{ fontSize: 20 }}>{p.icon ?? '•'}</T>
+              <T decorative style={{ fontSize: 20 }}>{p.icon ?? '•'}</T>
               <T variant="h3" style={{ flex: 1 }}>{p.name}</T>
             </View>
             <CodeView code={p.code} size={16} gap={4} />

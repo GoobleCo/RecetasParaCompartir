@@ -35,6 +35,11 @@ function RootNavigator() {
     SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
   }, [colors.bg]);
 
+  // Web: idioma del documento en español para que el lector de pantalla pronuncie bien (WCAG 3.1.1)
+  useEffect(() => {
+    if (typeof document !== 'undefined') document.documentElement.lang = 'es-AR';
+  }, []);
+
   // Push: registrar el dispositivo al iniciar sesión
   useEffect(() => {
     if (profile?.id) registerForPush();

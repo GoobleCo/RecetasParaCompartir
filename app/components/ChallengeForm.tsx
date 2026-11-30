@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Switch, View } f
 import { Alert } from '../lib/alert';
 import { Challenge, ChallengeInput, getProtocols, ProtocolRow } from '../lib/api';
 import { friendlyError } from '../lib/errors';
-import { CATEGORY_COLOR, CATEGORY_LABEL, codeToArrows, estimateDifficulty, ProtocolCategory } from '../lib/game';
+import { CATEGORY_LABEL, codeToArrows, estimateDifficulty, ProtocolCategory } from '../lib/game';
 import { useTheme } from '../lib/theme';
 import { required } from '../lib/validation';
 import { Badge, Button, Card, Chip, ErrorView, Field, Loading, SectionHeader, T } from './ui';
@@ -115,18 +115,20 @@ export function ChallengeForm({ initial, submitLabel, onSubmit }: {
         {visible.map((p) => {
           const on = selected.includes(p.id);
           return (
-            <Pressable key={p.id} onPress={() => toggle(p.id)} style={({ pressed }) => ({
+            <Pressable key={p.id} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
+              accessibilityLabel={`${p.name}, ${CATEGORY_LABEL[p.category]}, ${p.code.length} flechas`}
+              onPress={() => toggle(p.id)} style={({ pressed }) => ({
               flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, borderWidth: on ? 2 : 1,
               borderColor: on ? colors.primary : colors.border, backgroundColor: on ? colors.primarySoft : colors.card,
               opacity: pressed ? 0.8 : 1,
             })}>
-              <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: CATEGORY_COLOR[p.category] }} />
-              <T style={{ fontSize: 22 }}>{p.icon ?? '•'}</T>
+              <View style={{ width: 4, alignSelf: 'stretch', borderRadius: 2, backgroundColor: colors.cat[p.category] }} />
+              <T decorative style={{ fontSize: 22 }}>{p.icon ?? '•'}</T>
               <View style={{ flex: 1 }}>
                 <T variant="h3" numberOfLines={1}>{p.name}{p.active ? '' : ' (inactivo)'}</T>
                 <T variant="small" muted>{codeToArrows(p.code)}</T>
               </View>
-              <T style={{ fontSize: 20, color: on ? colors.primary : colors.muted }}>{on ? '✓' : '+'}</T>
+              <T decorative style={{ fontSize: 20, color: on ? colors.primary : colors.muted }}>{on ? '✓' : '+'}</T>
             </Pressable>
           );
         })}
@@ -136,7 +138,7 @@ export function ChallengeForm({ initial, submitLabel, onSubmit }: {
             <T variant="h3">Desafío público</T>
             <T variant="small" muted>{isPublic ? 'Toda la comunidad puede jugarlo.' : 'Sólo vos (y la moderación) pueden verlo.'}</T>
           </View>
-          <Switch value={isPublic} onValueChange={setIsPublic} trackColor={{ true: colors.primary, false: colors.border }} />
+          <Switch accessibilityLabel="Desafío público" value={isPublic} onValueChange={setIsPublic} trackColor={{ true: colors.primary, false: colors.border }} />
         </Card>
 
         <Button title={submitLabel} icon="checkmark" onPress={submit} loading={saving} />

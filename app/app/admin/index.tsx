@@ -8,7 +8,7 @@ import {
   createProtocol, deleteComment, deleteProtocol, getProtocols, listUsers, ProtocolRow, recentComments,
   Role, ROLE_LABEL, setUserRole, updateProtocol,
 } from '../../lib/api';
-import { CATEGORY_COLOR, CATEGORY_LABEL, Dir, DIRS, ProtocolCategory } from '../../lib/game';
+import { CATEGORY_LABEL, Dir, DIRS, ProtocolCategory } from '../../lib/game';
 import { useAuth } from '../../lib/auth';
 import { friendlyError } from '../../lib/errors';
 import { useTheme } from '../../lib/theme';
@@ -178,9 +178,9 @@ function Protocols() {
         </View>
       </Card>
       {loading ? <Loading /> : error ? <ErrorView message={error} onRetry={retry} /> : (data ?? []).map((p) => (
-        <Card key={p.id} style={{ gap: 6, borderLeftWidth: 4, borderLeftColor: CATEGORY_COLOR[p.category], opacity: p.active ? 1 : 0.6 }}>
+        <Card key={p.id} style={{ gap: 6, borderLeftWidth: 4, borderLeftColor: colors.cat[p.category], opacity: p.active ? 1 : 0.6 }}>
           <View style={styles.row}>
-            <T style={{ fontSize: 22 }}>{p.icon ?? '•'}</T>
+            <T decorative style={{ fontSize: 22 }}>{p.icon ?? '•'}</T>
             <View style={{ flex: 1 }}>
               <T variant="h3">{p.name}</T>
               <T variant="small" muted>{CATEGORY_LABEL[p.category]}{p.active ? '' : ' · inactivo'}</T>

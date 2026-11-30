@@ -16,7 +16,9 @@ export function ChallengeCard({ challenge, compact }: { challenge: Challenge; co
   );
 
   return (
-    <Pressable onPress={open} style={({ pressed }) => ({
+    <Pressable accessibilityRole="button"
+      accessibilityLabel={`Desafío ${challenge.title}. ${challenge.rounds} rondas de ${challenge.round_time_s} segundos. Valoración ${Number(challenge.avg_rating).toFixed(1)} de 5. Jugado ${challenge.play_count} veces.${challenge.author ? ` Creado por ${challenge.author.username}.` : ''}`}
+      onPress={open} style={({ pressed }) => ({
       width: compact ? 220 : undefined, borderRadius: 16, backgroundColor: colors.card, borderWidth: 1,
       borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: colors.primary, padding: 14, gap: 6,
       opacity: pressed ? 0.85 : 1,

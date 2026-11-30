@@ -3,7 +3,7 @@ import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { CodeView, DPad } from '../components/Arrows';
 import { Card, Chip, ErrorView, Loading, styles, T } from '../components/ui';
 import { getProtocols, ProtocolRow } from '../lib/api';
-import { CATEGORY_COLOR, CATEGORY_LABEL, Dir, ProtocolCategory } from '../lib/game';
+import { CATEGORY_LABEL, Dir, ProtocolCategory } from '../lib/game';
 import { useTheme } from '../lib/theme';
 import { useLoader } from '../lib/useLoader';
 
@@ -41,13 +41,14 @@ export default function Codex() {
           ))}
         </View>
         {list.map((p) => (
-          <Pressable key={p.id} onPress={() => choose(p)}>
+          <Pressable key={p.id} accessibilityRole="button" accessibilityState={{ selected: practice?.id === p.id }}
+            accessibilityHint="Abre el pad para practicar este código" onPress={() => choose(p)}>
             <Card style={{
-              gap: 8, borderLeftWidth: 4, borderLeftColor: CATEGORY_COLOR[p.category],
+              gap: 8, borderLeftWidth: 4, borderLeftColor: colors.cat[p.category],
               borderColor: practice?.id === p.id ? colors.primary : colors.border,
             }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <T style={{ fontSize: 24 }}>{p.icon ?? '•'}</T>
+                <T decorative style={{ fontSize: 24 }}>{p.icon ?? '•'}</T>
                 <View style={{ flex: 1 }}>
                   <T variant="h3">{p.name}</T>
                   <T variant="small" muted>{CATEGORY_LABEL[p.category]} · {p.code.length} flechas</T>

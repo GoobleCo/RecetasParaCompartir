@@ -100,7 +100,7 @@ export default function Settings() {
                 <T variant="h3">{o.label}</T>
                 <T variant="small" muted>{o.hint}</T>
               </View>
-              <Switch value={value} onValueChange={(v) => toggleNotif(o.key, v)} trackColor={{ true: colors.primary, false: colors.border }} />
+              <Switch accessibilityLabel={`${o.label}: ${o.hint}`} value={value} onValueChange={(v) => toggleNotif(o.key, v)} trackColor={{ true: colors.primary, false: colors.border }} />
             </View>
           );
         })}

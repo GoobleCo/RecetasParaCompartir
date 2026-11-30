@@ -3,7 +3,7 @@ import { router, useNavigation } from 'expo-router';
 import { useEffect } from 'react';
 import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { Alert } from '../../lib/alert';
-import { Empty, ErrorView, IconName, Loading, T } from '../../components/ui';
+import { Badge, Empty, ErrorView, IconName, Loading, T } from '../../components/ui';
 import { AppNotification, deleteNotification, listNotifications, markAllRead, markRead } from '../../lib/api';
 import { friendlyError } from '../../lib/errors';
 import { useTheme } from '../../lib/theme';
@@ -90,7 +90,8 @@ export default function Notifications() {
         subtitle="Te avisamos si alguien te supera en el ranking, comenta tus desafíos o te sigue." />}
       ListFooterComponent={data && data.length > 0 ? <T variant="small" muted style={{ textAlign: 'center', marginTop: 8 }}>Mantené presionada una notificación para borrarla</T> : null}
       renderItem={({ item }) => (
-        <Pressable onPress={() => open(item)} onLongPress={() => remove(item)} style={({ pressed }) => ({
+        <Pressable accessibilityRole="button" accessibilityLabel={`${item.read ? '' : 'No leída. '}${item.title}. ${item.body}. ${timeAgo(item.created_at)}`}
+          accessibilityHint="Mantené presionado para borrarla" onPress={() => open(item)} onLongPress={() => remove(item)} style={({ pressed }) => ({
           flexDirection: 'row', gap: 12, padding: 14, borderRadius: 16, borderWidth: 1,
           borderColor: item.read ? colors.border : colors.primary,
           backgroundColor: item.read ? colors.card : colors.primarySoft, opacity: pressed ? 0.8 : 1,
@@ -103,7 +104,7 @@ export default function Notifications() {
             <T variant="small">{item.body}</T>
             <T variant="small" muted>{timeAgo(item.created_at)}</T>
           </View>
-          {!item.read && <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: colors.primary, marginTop: 6 }} />}
+          {!item.read && <Badge label="NUEVA" />}
         </Pressable>
       )}
     />

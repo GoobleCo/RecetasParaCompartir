@@ -2,15 +2,15 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ReactNode, useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { PanResponder, Platform, ScrollView, View } from 'react-native';
+import { AccessibilityInfo, PanResponder, Platform, ScrollView, View, ViewStyle } from 'react-native';
 import { Alert } from '../lib/alert';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CodeView, DPad } from '../components/Arrows';
+import { codeToWords, CodeView, DPad } from '../components/Arrows';
 import { Badge, Button, Card, ErrorView, IconButton, Loading, T } from '../components/ui';
 import { finishRun, GameMode, MODE_LABEL, RunResult, RunStart, startRun } from '../lib/api';
 import { friendlyError } from '../lib/errors';
 import {
-  CATEGORY_COLOR, computeScore, Dir, GameAction, gameReducer, GameState, newGame, roundBonus,
+  CATEGORY_LABEL, computeScore, Dir, GameAction, gameReducer, GameState, newGame, roundBonus,
 } from '../lib/game';
 import { useTheme } from '../lib/theme';
 
@@ -97,13 +97,27 @@ export default function Game() {
     if (!game?.errorTick) return;
     haptic(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error));
     setFlash(true);
-    const t = setTimeout(() => setFlash(false), 250);
+    const t = setTimeout(() => setFlash(false), 700);
     return () => clearTimeout(t);
   }, [game?.errorTick]);
 
   useEffect(() => {
     if (game?.codeTick) haptic(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium));
   }, [game?.codeTick]);
+
+  // 5b) Lector de pantalla: anunciar cada protocolo nuevo, los errores y las rondas (WCAG 4.1.3)
+  const say = (msg: string) => { if (Platform.OS !== 'web') AccessibilityInfo.announceForAccessibility(msg); };
+  const currentKey = game && game.status === 'playing' ? `${game.round}-${game.idx}` : null;
+  useEffect(() => {
+    if (!currentKey || !game) return;
+    const p = game.queue[game.idx];
+    say(`${p.name}. ${codeToWords(p.code)}`);
+  }, [currentKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (game?.errorTick) say('Flecha incorrecta. El código se reinició.'); }, [game?.errorTick]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (status === 'roundClear' && game?.lastRoundBonus) say(`Ronda ${game.lastRoundBonus.round} superada`);
+    if (status === 'over') say('Se terminó el tiempo. Fin de la partida.');
+  }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 6) Fin de la partida → el servidor valida y calcula el puntaje oficial
   const submit = useCallback(async () => {
@@ -202,6 +216,8 @@ export default function Game() {
               {Platform.OS === 'web' && <T muted>En la compu: flechas del teclado o W A S D.</T>}
             </Card>
             <Button title="¡Empezar!" icon="play" onPress={() => { setCount(3); setPhase('countdown'); }} />
+            <Button variant="secondary" title="Practicar sin límite de tiempo" icon="book-outline"
+              hint="Abre el códice, donde podés practicar cada código a tu ritmo" onPress={() => router.push('/codex')} />
           </>
         )}
       </ScrollView>,
@@ -284,8 +300,16 @@ export default function Game() {
           <T variant="label">Ronda {game.round}{game.maxRounds ? ` / ${game.maxRounds}` : ''}</T>
           <T variant="label">{computeScore(game.stats)} pts</T>
         </View>
-        <View style={{ height: 12, borderRadius: 6, backgroundColor: colors.cardAlt, overflow: 'hidden' }}>
-          <View style={{ width: `${pct * 100}%`, height: '100%', backgroundColor: barColor }} />
+        {/* El tiempo se muestra como barra Y como número: no depende sólo del color (WCAG 1.4.1) */}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}
+          accessible accessibilityRole="progressbar" accessibilityLabel="Tiempo restante"
+          accessibilityValue={{ min: 0, max: Math.round(game.roundTimeMs / 1000), now: Math.ceil(game.timeLeftMs / 1000), text: `${Math.ceil(game.timeLeftMs / 1000)} segundos` }}>
+          <View style={{ flex: 1, height: 14, borderRadius: 7, backgroundColor: colors.cardAlt, overflow: 'hidden', borderWidth: 1, borderColor: colors.borderStrong }}>
+            <View style={{ width: `${pct * 100}%`, height: '100%', backgroundColor: barColor }} />
+          </View>
+          <T variant="h3" style={{ minWidth: 52, textAlign: 'right', fontVariant: ['tabular-nums'], color: pct > 0.25 ? colors.text : colors.danger }}>
+            {(game.timeLeftMs / 1000).toFixed(1)} s
+          </T>
         </View>
       </View>
 
@@ -301,20 +325,26 @@ export default function Game() {
           <>
             <View style={{
               alignItems: 'center', gap: 10, padding: 18, borderRadius: 20, backgroundColor: flash ? colors.dangerSoft : colors.card,
-              borderWidth: 2, borderColor: flash ? colors.danger : CATEGORY_COLOR[current.category],
-            }}>
-              <T style={{ fontSize: 44 }}>{current.icon ?? '📡'}</T>
+              borderWidth: 2, borderTopWidth: 6, borderColor: flash ? colors.danger : colors.cat[current.category],
+              boxShadow: colors.elev[3],
+            } as ViewStyle}>
+              <T decorative style={{ fontSize: 44 }}>{current.icon ?? '📡'}</T>
               <T variant="h2" style={{ textAlign: 'center' }}>{current.name}</T>
+              <T variant="small" muted>{CATEGORY_LABEL[current.category]} · {game.pos}/{current.code.length} flechas</T>
               <CodeView code={current.code} progress={game.pos} error={flash} size={26} />
+              <View style={{ minHeight: 20 }} accessibilityLiveRegion="assertive">
+                {flash ? <T variant="label" style={{ color: colors.danger }}>✗ Flecha incorrecta: el código se reinició</T> : null}
+              </View>
             </View>
-            <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, minHeight: 44 }}>
+            <View accessible accessibilityLabel={`Próximos: ${upcoming.map((p) => p.name).join(', ') || 'ninguno'}`}
+              style={{ flexDirection: 'row', justifyContent: 'center', gap: 8, minHeight: 44 }}>
               {upcoming.map((p, i) => (
                 <View key={`${game.round}-${game.idx + i + 1}`} style={{
                   width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center',
-                  backgroundColor: colors.cardAlt, borderBottomWidth: 3, borderBottomColor: CATEGORY_COLOR[p.category],
-                  opacity: 1 - i * 0.15,
+                  backgroundColor: colors.cardAlt, borderBottomWidth: 4, borderBottomColor: colors.cat[p.category],
+                  transform: [{ scale: 1 - i * 0.06 }],
                 }}>
-                  <T style={{ fontSize: 22 }}>{p.icon ?? '•'}</T>
+                  <T decorative style={{ fontSize: 22 }}>{p.icon ?? '•'}</T>
                 </View>
               ))}
             </View>

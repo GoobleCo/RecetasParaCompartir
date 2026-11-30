@@ -14,7 +14,9 @@ export function LeaderList({ rows, meId, empty }: { rows: LeaderRow[]; meId?: st
       {rows.map((r, i) => {
         const me = r.user?.id === meId;
         return (
-          <Pressable key={r.user?.id ?? i} onPress={() => r.user && router.push(`/user/${r.user.id}`)} style={({ pressed }) => ({
+          <Pressable key={r.user?.id ?? i} accessibilityRole="button"
+            accessibilityLabel={`Puesto ${i + 1}: ${r.user?.username ?? 'usuario'}${me ? ', vos' : ''}, ${r.score} puntos`}
+            onPress={() => r.user && router.push(`/user/${r.user.id}`)} style={({ pressed }) => ({
             flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderRadius: 14, borderWidth: me ? 2 : 1,
             borderColor: me ? colors.primary : colors.border, backgroundColor: me ? colors.primarySoft : colors.card,
             opacity: pressed ? 0.8 : 1,
